@@ -156,8 +156,8 @@
     // Рисуем грамоты по очереди (на телефоне так плавнее)
     // Своё фото, если загрузили, иначе — плакат-карточка, иначе — обычное фото
     const custom = customPhotos.get(id);
-    const card = custom ? null : await OG.gramota.loadImage(person.poster || "");
-    const photo = card ? null : await OG.gramota.loadImage(custom || person.photo || "");
+    const posterImg = custom ? null : await OG.gramota.loadImage(person.poster || "");
+    const photo = posterImg ? null : await OG.gramota.loadImage(custom || person.photo || "");
     for (let k = 0; k < list.length; k++) {
       const g = list[k];
       const card = el("article.gr-card", { "aria-busy": "true" }, [
@@ -170,7 +170,7 @@
       cards.appendChild(card);
       const canvas = document.createElement("canvas");
       await OG.gramota.render(canvas, {
-        name: person.name, lead: g.lead, title: g.title, text: g.text, photo, card, meta, grand: g.grand,
+        name: person.name, lead: g.lead, title: g.title, text: g.text, photo, card: posterImg, meta, grand: g.grand,
         serial: String(pi + 1).padStart(3, "0") + (list.length > 1 ? "/" + (k + 1) : ""),
       });
       const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
