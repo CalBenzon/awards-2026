@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Премия «Итоги-2026» — новогодний эфир</title>
+  <meta name="claude:search" content="Новогодняя церемония вручения шуточной премии в стиле советского телевидения и агитплакатов. Ведущий листает сцены на большом экране: номинации с конвертом и салютом, кинохроника, рекламная пауза, бой курантов. В конце QR-код ведёт на страницу почётных грамот для гостей.">
+  <meta name="description" content="Торжественная церемония вручения новогодней премии нашей компании">
+  <meta name="theme-color" content="#0A1529">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/star.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Oswald-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Lobster-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/ceremony.css">
+</head>
+<body class="ceremony">
+  <div id="app"></div>
+  <noscript><p style="padding:2rem;font-size:1.25rem">Для эфира нужен JavaScript. Включите его в настройках браузера.</p></noscript>
+
+  <!-- Данные премии (редактируются) -->
+  <script src="data/awards.js"></script>
+  <script src="data/texts.js"></script>
+  <script src="data/winners.sealed.js"></script>
+  <!-- Движок -->
+  <script src="assets/js/core/util.js"></script>
+  <script src="assets/js/core/data.js"></script>
+  <script src="assets/js/core/seal.js"></script>
+  <script src="assets/js/core/audio.js"></script>
+  <script src="assets/js/core/fx.js"></script>
+  <script src="assets/vendor/qrcode.js"></script>
+  <script src="assets/js/core/qr.js"></script>
+  <script src="assets/js/ceremony/engine.js"></script>
+  <script src="assets/js/ceremony/scenes.js"></script>
+  <script>
+    (function () {
+      var data = OG.data.load();
+      if (data.errors.length) console.warn("Замечания к данным:\n- " + data.errors.join("\n- "));
+      window.ceremony = new OG.Engine(document.getElementById("app"), data);
+    })();
+  </script>
+</body>
+</html>
