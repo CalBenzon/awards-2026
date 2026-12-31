@@ -741,3 +741,12 @@ body[data-scene="stats"] .hud { color: rgba(30, 26, 23, 0.75); text-shadow: none
 @keyframes pulse { 50% { transform: scale(1.06); } }
 .cover__cd { margin: calc(var(--u) * 1) 0 0; font-family: var(--f-display); font-variant-numeric: tabular-nums; letter-spacing: 0.12em; font-size: clamp(13px, 1.3vw, 20px); color: var(--gold); }
 .cover__cd:empty { display: none; }
+
+/* Замок обложки до полуночи */
+.cover__lock { text-align: center; padding: 14px 16px 16px; border: 2px solid rgba(231, 179, 78, 0.55); border-radius: 12px; background: rgba(10, 21, 41, 0.55); }
+.cover__lock[hidden] { display: none; }
+.cover__lock-title { margin: 0; font-family: var(--f-display); font-weight: 500; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.cover__lock-time { margin: 6px 0 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(40px, 5.4vw, 76px); line-height: 1; font-variant-numeric: tabular-nums; color: var(--cream); text-shadow: 0 3px 0 var(--red-deep); }
+.cover__lock-time:empty { display: none; }
+.cover__lock.is-open { border-color: var(--gold); background: rgba(200, 35, 43, 0.35); animation: pulse 1.2s ease-in-out 3; }
+.cover__btns .btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.6); }

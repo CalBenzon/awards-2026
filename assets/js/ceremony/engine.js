@@ -89,6 +89,10 @@
             el("ul", errors.map((e) => el("li", e))),
           ]) : null,
           pass, err,
+          el("div.cover__lock", { hidden: true }, [
+            el("p.cover__lock-title", "Эфир откроется в 00:00 по Москве"),
+            el("p.cover__lock-time", "--:--:--"),
+          ]),
           el("div.cover__btns", [startBtn, resumeBtn]),
           el("p.cover__hint", [
             el("kbd", "Пробел"), " дальше  ", el("kbd", "←"), " назад  ", el("kbd", "F"), " экран  ",
@@ -106,6 +110,41 @@
           cd.textContent = meta.showCountdown !== false && left > 0 && left < 36 * 3600e3 ? "до 00:00 по Москве — " + OG.util.hms(left) : "";
         };
         f(); this.coverTimer = setInterval(f, 1000);
+      }
+      // Замок до полуночи: кнопки закрыты, идёт отсчёт; в 00:00 МСК открываются сами.
+      // Для репетиции — клавиша R (К) на обложке.
+      {
+        const lock = this.cover.querySelector(".cover__lock");
+        const lockTime = lock.querySelector(".cover__lock-time");
+        const btns = [startBtn, resumeBtn].filter(Boolean);
+        const target = OG.util.mskMidnight(Number(meta.nextYear));
+        let locked = !!meta.lockUntilMidnight && target - Date.now() > 0;
+        const unlock = (why) => {
+          if (!locked) return;
+          locked = false;
+          clearInterval(this.lockTimer);
+          btns.forEach((b) => { b.disabled = false; });
+          lock.classList.add("is-open");
+          lock.querySelector(".cover__lock-title").textContent = why === "rehearsal" ? "Репетиция: эфир открыт до полуночи" : "С Новым годом! Эфир открыт";
+          lockTime.textContent = why === "rehearsal" ? "" : "00:00:00";
+          if (why !== "rehearsal") { try { this.fx.salute(6, 2400); this.fx.confetti(160); } catch (e) {} }
+          startBtn.focus();
+        };
+        if (locked) {
+          lock.hidden = false;
+          btns.forEach((b) => { b.disabled = true; });
+          const tickLock = () => {
+            const left = target - Date.now();
+            if (left <= 0) return unlock("midnight");
+            lockTime.textContent = OG.util.hms(left);
+          };
+          tickLock(); this.lockTimer = setInterval(tickLock, 250);
+          this.coverKey = (e) => {
+            if (!this.cover || e.target.closest("input, textarea")) return;
+            if (/^[rRкК]$/.test(e.key)) unlock("rehearsal");
+          };
+          document.addEventListener("keydown", this.coverKey);
+        }
       }
       this.setBg("bg-night");
       this.fx.snow(true, 0.8);
@@ -138,6 +177,8 @@
     async closeCover(resume) {
       document.body.classList.remove("is-cover");
       clearInterval(this.coverTimer);
+      clearInterval(this.lockTimer);
+      if (this.coverKey) document.removeEventListener("keydown", this.coverKey);
       this.cover.classList.add("is-off");
       OG.audio.sfx.powerOn();
       await OG.util.sleep(reducedMotion() ? 0 : 650);

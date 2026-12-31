@@ -22,7 +22,8 @@ window.AWARDS = {
     // Адрес сайта на GitHub Pages — для QR-кода, если эфир открыт с диска
     siteUrl: "https://calbenzon.github.io/awards-2026/",
     groupPhoto: "",
-    showCountdown: false,              // таймер до Нового года в углу и на обложке
+    showCountdown: false,              // маленький таймер до Нового года в углу экрана
+    lockUntilMidnight: true,           // кнопка «Включить эфир» откроется в 00:00 МСК (R — репетиция)
     showQr: false,                     // QR на страницу грамот в финале (грамоты печатаем)
     gramotaLead: "удостаивается почётного звания",
     chronicleKicker: "Знакомьтесь",
