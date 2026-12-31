@@ -9,6 +9,7 @@
     title: "Итоги года", kicker: "Торжественная церемония вручения премии",
     subtitle: "", year: new Date().getFullYear(), host: "", chairman: "Оргкомитет премии",
     date: "", siteUrl: "", groupPhoto: "", sportlotoCount: 5, demo: false,
+    gramotaLead: "", chronicleKicker: "", chronicleTitle: "",
   };
 
   function load() {
@@ -41,7 +42,7 @@
     });
 
     const nominations = (raw.nominations || []).map((n, i) => {
-      const nom = Object.assign({ nominees: [], subtitle: "" }, n, { index: i });
+      const nom = Object.assign({ nominees: [], subtitle: "", reason: "" }, n, { index: i });
       if (!nom.id) errors.push(`Номинация №${i + 1} «${nom.title || "?"}» — нет id.`);
       nom.nominees = (nom.nominees || []).map((x) => {
         const pid = typeof x === "string" ? x : x.person;
@@ -66,7 +67,7 @@
           if (!list.length) { errors.push(`В program «${item}» — таких плакатов нет в ads.`); return null; }
           return { type, ads: list };
         }
-        if (!["intro", "chronicle", "stats", "likometr", "sportloto", "finale"].includes(type)) {
+        if (!["intro", "chronicle", "stats", "likometr", "sportloto", "countdown", "finale"].includes(type)) {
           errors.push(`Неизвестный блок программы «${item}».`);
           return null;
         }
@@ -137,8 +138,10 @@
         if ((nom.winners || []).some((w) => w.id === person.id)) {
           list.push({
             kind: "win", key: "win-" + nom.id, nomination: nom,
-            lead: "за победу в номинации", title: "«" + nom.title + "»",
-            text: nom.winnerAll ? nom.winnerNote : nom.winnerNote || nom.subtitle,
+            lead: nom.reason ? (data.meta.gramotaLead || "удостаивается почётного звания") : "за победу в номинации",
+            title: "«" + nom.title + "»",
+            text: nom.reason ? [nom.reason, nom.winnerNote].filter(Boolean).join(" ")
+              : nom.winnerAll ? nom.winnerNote : nom.winnerNote || nom.subtitle,
             grand: !!nom.grand,
           });
         }

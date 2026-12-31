@@ -141,6 +141,7 @@
           ]),
         ]),
         ticket,
+        posterCard(person),
         el("h3.gr-h3", "Ваши грамоты"),
         data.sealed && !data.winnersReady ? el("p.gr-note", "Грамоты за победы появятся после церемонии.") : null,
         cards,
@@ -189,6 +190,33 @@
         }, "Поделиться"));
       }
     }
+  }
+
+  /** Карточка-плакат: обычное фото переворачивается в плакат, можно скачать */
+  function posterCard(person) {
+    if (!person.poster) return null;
+    const front = person.real || person.photo;
+    const flip = el("button.gr-flip", { type: "button", "aria-label": "Перевернуть карточку" }, [
+      el("span.gr-flip__inner", [
+        front ? el("span.gr-flip__face.gr-flip__face--real", [el("img", { src: front, alt: "" })]) : null,
+        el("span.gr-flip__face.gr-flip__face--card", [el("img", { src: person.poster, alt: "Плакат: " + person.name })]),
+      ]),
+    ]);
+    if (!front) flip.classList.add("is-flipped");
+    flip.addEventListener("click", () => flip.classList.toggle("is-flipped"));
+    // Сама переворачивается, как только картинка загрузилась
+    const im = new Image();
+    im.onload = () => setTimeout(() => flip.classList.add("is-flipped"), 900);
+    im.src = person.poster;
+    const ext = (person.poster.split(".").pop() || "jpg").split("?")[0];
+    return el("section.gr-poster", [
+      el("h3.gr-h3", "Ваша карточка передовика"),
+      flip,
+      el("div.gr-poster__btns", [
+        el("a.btn", { href: person.poster, download: safeName(`Карточка — ${person.name}.${ext}`) }, [el("span", { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>' }), "Скачать карточку"]),
+        front ? el("p.gr-photo__note", "Нажмите на карточку, чтобы перевернуть") : null,
+      ]),
+    ]);
   }
 
   function predictionTicket(person) {

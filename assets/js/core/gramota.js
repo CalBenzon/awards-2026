@@ -293,7 +293,7 @@
     // С фото верх грамоты компактнее, чтобы всё поместилось
     const P = !!opts.photo;
     const L = P
-      ? { em: 250, emS: 0.82, t1: [80, 522], t2: [128, 648], prem: 708, award: 772, photoY: 935, nameY: 1168 }
+      ? { em: 222, emS: 0.7, t1: [70, 452], t2: [112, 562], prem: 616, award: 672, photoY: 804, nameY: 1012 }
       : { em: 285, emS: 1, t1: [92, 600], t2: [150, 742], prem: 806, award: 880, photoY: 0, nameY: 1010 };
     g.save();
     g.translate(CX, L.em); g.scale(L.emS, L.emS); g.translate(-CX, -L.em);
@@ -314,7 +314,7 @@
     g.fillText("награждается", CX, L.award);
 
     let y = L.nameY;
-    if (P) photoOval(g, opts.photo, CX, L.photoY, 116, 134);
+    if (P) photoOval(g, opts.photo, CX, L.photoY, 100, 116);
     // Имя
     const ns = fit(g, opts.name, (s) => `${s}px ${F.script}`, P ? 100 : 128, 940, 50);
     g.fillStyle = "rgba(201,150,46,0.55)"; g.fillText(opts.name, CX + 3, y + 3);
@@ -323,39 +323,41 @@
     divider(g, y);
     y += opts.photo ? 66 : 92;
 
-    // Основание — блок центрируется между разделителем и подвалом
-    const maxLines = opts.photo ? 2 : 4;
-    const bodyTop = y, bodyBottom = 1440;
-    {
-      let h = 0;
-      if (opts.lead) {
-        g.font = `italic 34px ${F.serif}`;
-        h = 70 + 62 + Math.min(maxLines, opts.text ? wrap(g, opts.text, 900).length : 0) * 46;
-      } else {
-        g.font = `${opts.photo ? 40 : 46}px ${F.serif}`;
-        h = Math.min(opts.photo ? 3 : 5, wrap(g, opts.text, 920).length) * (opts.photo ? 54 : 62);
-      }
-      y = Math.max(bodyTop, bodyTop + (bodyBottom - bodyTop - h) / 2);
-    }
+    // Основание — блок центрируется между разделителем и подвалом.
+    // Длинный текст не обрезается: кегль уменьшается, пока всё не влезет.
+    const bodyTop = y, bodyBottom = 1462;
+    const avail = bodyBottom - bodyTop;
+    let lines = [], fs = 0, lh = 0, head = 0;
     if (opts.lead) {
-      g.font = `italic 40px ${F.serif}`; g.fillStyle = C.ink;
-      g.fillText(opts.lead, CX, y); y += 70;
-      const ts = fit(g, opts.title.toUpperCase(), (s) => `600 ${s}px ${F.sans}`, 66, 980, 34);
-      g.fillStyle = C.red; spaced(g, opts.title.toUpperCase(), CX, y, Math.round(ts * 0.03));
-      y += 62;
-      if (opts.text) {
-        g.font = `italic 34px ${F.serif}`; g.fillStyle = C.ink;
-        let lines = wrap(g, opts.text, 900);
-        if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] += "…"; }
-        for (const l of lines) { g.fillText(l, CX, y); y += 46; }
+      head = 64 + 58;
+      for (fs = 36; fs >= 22; fs -= 1) {
+        g.font = `italic ${fs}px ${F.serif}`;
+        lines = opts.text ? wrap(g, opts.text, 940) : [];
+        lh = Math.round(fs * 1.32);
+        if (head + lines.length * lh <= avail) break;
       }
     } else {
-      g.font = `${opts.photo ? 40 : 46}px ${F.serif}`; g.fillStyle = C.ink;
-      let lines = wrap(g, opts.text, 920);
-      const ml = opts.photo ? 3 : 5;
-      if (lines.length > ml) { lines = lines.slice(0, ml); lines[ml - 1] += "…"; }
-      for (const l of lines) { g.fillText(l, CX, y); y += opts.photo ? 54 : 62; }
+      for (fs = P ? 42 : 46; fs >= 26; fs -= 1) {
+        g.font = `${fs}px ${F.serif}`;
+        lines = wrap(g, opts.text, 940);
+        lh = Math.round(fs * 1.34);
+        if (lines.length * lh <= avail) break;
+      }
     }
+    const maxL = Math.max(1, Math.floor((avail - head) / lh));
+    if (lines.length > maxL) { lines = lines.slice(0, maxL); lines[maxL - 1] += "…"; }
+    y = bodyTop + Math.max(0, (avail - head - lines.length * lh) / 2) + (opts.lead ? 30 : fs * 0.8);
+    if (opts.lead) {
+      g.font = `italic ${Math.min(40, fs + 4)}px ${F.serif}`; g.fillStyle = C.ink;
+      g.fillText(opts.lead, CX, y); y += 64;
+      const ts = fit(g, opts.title.toUpperCase(), (s) => `600 ${s}px ${F.sans}`, 62, 980, 30);
+      g.fillStyle = C.red; spaced(g, opts.title.toUpperCase(), CX, y, Math.round(ts * 0.03));
+      y += Math.max(54, Math.round(lh * 1.35));
+      g.font = `italic ${fs}px ${F.serif}`; g.fillStyle = C.ink;
+    } else {
+      g.font = `${fs}px ${F.serif}`; g.fillStyle = C.ink;
+    }
+    for (const l of lines) { g.fillText(l, CX, y); y += lh; }
 
     // Подвал
     const fy = 1590;

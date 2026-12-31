@@ -75,6 +75,7 @@
           el("p.cover__script", "С Новым годом!"),
           el("h1.cover__title", [el("span.cover__kicker", meta.kicker), el("span.cover__name", "«" + meta.title + "»")]),
           meta.subtitle ? el("p.cover__sub", meta.subtitle) : null,
+          el("p.cover__cd"),
         ]),
         el("div.cover__knobs", { "aria-hidden": "true" }, [el("i"), el("i"), el("span", "ЭФИР")]),
       ]);
@@ -97,6 +98,15 @@
         ]),
       ]);
       this.root.appendChild(this.cover);
+      {
+        const cd = this.cover.querySelector(".cover__cd");
+        const target = OG.util.mskMidnight(Number(meta.nextYear));
+        const f = () => {
+          const left = target - Date.now();
+          cd.textContent = left > 0 && left < 36 * 3600e3 ? "до 00:00 по Москве — " + OG.util.hms(left) : "";
+        };
+        f(); this.coverTimer = setInterval(f, 1000);
+      }
       this.setBg("bg-night");
       this.fx.snow(true, 0.8);
       document.body.classList.add("is-cover");
@@ -127,6 +137,7 @@
 
     async closeCover(resume) {
       document.body.classList.remove("is-cover");
+      clearInterval(this.coverTimer);
       this.cover.classList.add("is-off");
       OG.audio.sfx.powerOn();
       await OG.util.sleep(reducedMotion() ? 0 : 650);
@@ -177,17 +188,16 @@
         el("div.hud__live", [el("i"), "ЭФИР"]),
         el("div.hud__time", [clock, countdown]),
       ]);
-      const pad = (n) => String(n).padStart(2, "0");
+      const { mskMidnight, mskTime, hms, pad2 } = OG.util;
+      const target = mskMidnight(Number(this.data.meta.nextYear));
       const tick = () => {
-        const d = new Date();
-        clock.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
-        const ny = new Date(d.getFullYear() + (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() < 6 ? 0 : 1), 0, 1);
-        const diff = ny - d;
-        if (d.getMonth() === 0 && d.getDate() === 1) countdown.textContent = "С Новым годом!";
-        else if (diff < 36 * 3600e3) {
-          const s = Math.floor(diff / 1000);
-          countdown.textContent = "до Нового года " + pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
-        } else countdown.textContent = "";
+        const now = Date.now(), t = mskTime(now);
+        clock.textContent = pad2(t.h) + ":" + pad2(t.m) + " МСК";
+        const diff = target - now;
+        hud.classList.toggle("hud--soon", diff > 0 && diff < 5 * 60e3);
+        if (diff <= 0 && diff > -6 * 3600e3) countdown.textContent = "С Новым годом!";
+        else if (diff > 0 && diff < 36 * 3600e3) countdown.textContent = "до Нового года " + hms(diff);
+        else countdown.textContent = "";
       };
       tick();
       setInterval(tick, 1000);
@@ -227,7 +237,7 @@
     sceneLabel(i) {
       const p = this.data.program[i];
       if (!p) return "";
-      const names = { intro: "Вступление", chronicle: "Кинохроника года", stats: "Итоги в цифрах", likometr: "Всенародное ликование", sportloto: "Тираж предсказаний", finale: "Куранты и грамоты", ads: "Рекламная пауза" };
+      const names = { intro: "Вступление", chronicle: "Кинохроника года", stats: "Итоги в цифрах", likometr: "Всенародное ликование", sportloto: "Тираж предсказаний", countdown: "Отсчёт до 00:00 МСК", finale: "Куранты и грамоты", ads: "Рекламная пауза" };
       return p.type === "nomination" ? "«" + p.nomination.title + "»" : names[p.type] || p.type;
     }
 

@@ -135,7 +135,18 @@
     return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 98 Q8 76 14 30" stroke="${color}" stroke-width="2" fill="none"/>${leaves}</svg>`;
   }
 
+  /* ── Московское время: полночь считаем по МСК (UTC+3), где бы ни стоял ноутбук ── */
+  const MSK = 3 * 3600e3;
+  /** Момент 00:00 1 января nextYear по Москве */
+  const mskMidnight = (nextYear) => Date.UTC(nextYear, 0, 1) - MSK;
+  /** Часы и минуты по Москве */
+  const mskTime = (t = Date.now()) => { const d = new Date(t + MSK); return { h: d.getUTCHours(), m: d.getUTCMinutes(), s: d.getUTCSeconds() }; };
+  const pad2 = (n) => String(n).padStart(2, "0");
+  /** «ЧЧ:ММ:СС» из миллисекунд */
+  const hms = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return pad2(Math.floor(s / 3600)) + ":" + pad2(Math.floor((s % 3600) / 60)) + ":" + pad2(s % 60); };
+
   OG.util = {
+    mskMidnight, mskTime, hms, pad2,
     el, append, seeded, shuffle, formatNumber, plural, sleep, clamp, lerp,
     easeOutCubic, easeInOut, hashParams, setHashParams, starSVG, laurelSVG, reducedMotion,
   };

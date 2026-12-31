@@ -58,7 +58,7 @@
       ]);
     });
     const node = el("section.chron", [
-      el("header.chron__head", [el("span", "Кинохроника"), el("strong", "«Новости года»"), el("span", meta.year + "")]),
+      el("header.chron__head", [el("span", meta.chronicleKicker || "Кинохроника"), el("strong", meta.chronicleTitle || "«Новости года»"), el("span", meta.year + "")]),
       el("div.chron__perf.chron__perf--l", { "aria-hidden": "true" }),
       el("div.chron__perf.chron__perf--r", { "aria-hidden": "true" }),
       leader, ...frameEls,
@@ -97,7 +97,10 @@
     const order = ctx.data.program.filter((p) => p.type === "nomination").indexOf(item) + 1;
     const nominees = nom.nominees;
     const n = nominees.length;
-    const ENV = n + 1, WIN = n + 2;
+    // Без номинантов, но с формулировкой: зал сначала слушает «за что», потом конверт
+    const R = !n && nom.reason ? 1 : 0;
+    const L = n || R;
+    const ENV = L + 1, WIN = L + 2;
     const winners = nom.winners || [];
     const night = order % 2 === 0;
 
@@ -107,12 +110,18 @@
       nom.subtitle ? el("p.nom__sub", nom.subtitle) : null,
     ]);
 
-    const cards = el("div.nom__cards", { style: { "--n": Math.max(n, 1) } },
+    const cards = n ? el("div.nom__cards", { style: { "--n": n } },
       nominees.map((x, k) => el("article.ncard", { "data-s": k + 1, "data-id": x.person.id }, [
         OG.data.portrait(x.person, { cls: "ncard__photo" }),
         el("h2.ncard__name", x.person.name),
         x.note ? el("p.ncard__note", x.note) : null,
-      ])));
+      ]))) : null;
+
+    const reason = R ? el("div.decree", { "data-only": 1 }, [
+      el("p.decree__kicker", "Присуждается"),
+      el("p.decree__text", nom.reason),
+      el("p.decree__ask", "Кто же это, товарищи?"),
+    ]) : null;
 
     const envelope = el("div.envelope", { "data-only": ENV }, [
       el("div.envelope__body", [
@@ -137,6 +146,23 @@
         group,
         nom.winnerNote ? el("p.winner__note", nom.winnerNote) : null,
       ]);
+    } else if (winners.length === 1 && winners[0].poster) {
+      const w = winners[0];
+      winnerBlock = el("div.winner.winner--poster", { "data-s": WIN }, [
+        el("div.winner__rays", { "aria-hidden": "true" }),
+        el("figure.winner__poster", [
+          el("div.winner__flip", [
+            el("div.winner__face.winner__face--real", [el("img", { src: w.real || w.photo || w.poster, alt: "", decoding: "async" })]),
+            el("div.winner__face.winner__face--card", [el("img", { src: w.poster, alt: w.name, decoding: "async" })]),
+          ]),
+        ]),
+        el("div.winner__side", [
+          el("p.winner__ribbon", [el("span", "Звание присуждается")]),
+          el("h2.winner__name", w.name),
+          el("p.winner__title", "«" + nom.title + "»"),
+          nom.winnerNote ? el("p.winner__note", nom.winnerNote) : null,
+        ]),
+      ]);
     } else if (winners.length) {
       winnerBlock = el("div.winner", { "data-s": WIN }, [
         el("div.winner__rays", { "aria-hidden": "true" }),
@@ -158,8 +184,10 @@
       ]);
     }
 
-    const node = el("section.nom" + (nom.grand ? ".nom--grand" : ""), { "data-n": n }, [head, cards, envelope, winnerBlock]);
-    const phase = (i) => (i === 0 ? "title" : i <= n ? "list" : i === ENV ? "envelope" : "winner");
+    const node = el("section.nom" + (nom.grand ? ".nom--grand" : ""), { "data-n": n }, [head, cards, reason, envelope, winnerBlock]);
+    const phase = (i) => (i === 0 ? "title" : i <= L ? (R ? "reason" : "list") : i === ENV ? "envelope" : "winner");
+    // Плакат победителя грузим заранее, чтобы он не «проявлялся» на глазах
+    if (winners[0] && winners[0].poster) for (const src of [winners[0].poster, winners[0].real]) if (src) { const im = new Image(); im.src = src; }
 
     return {
       el: node, steps: WIN + 1,
@@ -167,12 +195,22 @@
       snow: night || nom.grand ? 0.7 : 0,
       onStep(i, dir) {
         node.dataset.phase = phase(i);
-        if (dir <= 0) return;
+        if (dir <= 0) { winnerBlock.classList.toggle("flipped", i === WIN); return; }
         if (i === 0) { ctx.sfx.whoosh(); if (nom.grand) ctx.sfx.fanfare(true); }
-        else if (i <= n) ctx.sfx.stamp();
+        else if (i <= L) R ? ctx.sfx.ding() : ctx.sfx.stamp();
         else if (i === ENV) {
           ctx.sfx.drumroll(2.6);
           ctx.later(() => ctx.next(), reducedMotion() ? 600 : 2700);
+        } else if (i === WIN && winnerBlock.classList.contains("winner--poster")) {
+          // Сначала обычное фото, через мгновение оно переворачивается в плакат
+          winnerBlock.classList.remove("flipped");
+          ctx.sfx.fanfare(false);
+          ctx.fx.confetti(90);
+          ctx.later(() => {
+            winnerBlock.classList.add("flipped");
+            ctx.sfx.whoosh();
+            ctx.later(() => { ctx.sfx.ding(); ctx.fx.confetti(200); ctx.fx.salute(6, 2400); }, 450);
+          }, reducedMotion() ? 300 : 2200);
         } else if (i === WIN) {
           ctx.sfx.fanfare(!!nom.grand);
           ctx.fx.confetti(nom.grand || nom.winnerAll ? 260 : 160);
@@ -406,6 +444,44 @@
   };
 
   /* ═════════ Финал: куранты, поздравление, QR ═════════ */
+  /* ═════════ Обратный отсчёт до полуночи по Москве ═════════
+     Сам переходит к курантам так, чтобы 12-й удар пришёлся ровно на 00:00 МСК. */
+  S.countdown = (ctx) => {
+    const { meta } = ctx.data;
+    const { mskMidnight, hms } = OG.util;
+    const target = mskMidnight(Number(meta.nextYear));
+    // Куранты: мелодия 8×0,52 с + пауза 0,6 с, затем 12 ударов через 1,25 с; плюс ~0,4 с на смену сцены
+    const LEAD = reducedMotion() ? 8.5e3 : (8 * 520 + 600 + 11 * 1250 + 400);
+    const digits = el("div.cd__digits", { "aria-live": "off" });
+    const sub = el("p.cd__sub");
+    const node = el("section.cd", [
+      el("p.cd__kicker", [stars(1), "До Нового года по московскому времени", stars(1)]),
+      digits, sub,
+    ]);
+    let jumped = false, lastSec = -1;
+    const draw = () => {
+      const left = target - Date.now();
+      if (left <= 0) {
+        node.dataset.state = "done";
+        digits.textContent = "00:00:00";
+        sub.textContent = "С Новым годом, товарищи!";
+        return;
+      }
+      const txt = hms(left);
+      digits.innerHTML = txt.split("").map((c) => c === ":" ? '<i class="cd__colon">:</i>' : "<b>" + c + "</b>").join("");
+      const sec = Math.ceil(left / 1000);
+      node.dataset.state = sec <= 60 ? "last" : sec <= 300 ? "soon" : "wait";
+      sub.textContent = sec <= 60 ? "Загадывайте желание!" : sec <= 300 ? "Наполняем бокалы!" : "Встречаем вместе — по Москве";
+      if (sec !== lastSec && sec <= 10) { ctx.sfx.tick(); }
+      lastSec = sec;
+      if (!jumped && left <= LEAD && left > LEAD - 4000) { jumped = true; ctx.next(); }
+    };
+    return {
+      el: node, steps: 1, bg: "bg-night", snow: 0.8,
+      onStep() { jumped = false; draw(); ctx.every(draw, 250); },
+    };
+  };
+
   S.finale = (ctx) => {
     const { meta } = ctx.data;
     const numerals = ROMAN.map((r, k) => {
