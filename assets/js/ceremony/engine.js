@@ -103,7 +103,7 @@
         const target = OG.util.mskMidnight(Number(meta.nextYear));
         const f = () => {
           const left = target - Date.now();
-          cd.textContent = left > 0 && left < 36 * 3600e3 ? "до 00:00 по Москве — " + OG.util.hms(left) : "";
+          cd.textContent = meta.showCountdown !== false && left > 0 && left < 36 * 3600e3 ? "до 00:00 по Москве — " + OG.util.hms(left) : "";
         };
         f(); this.coverTimer = setInterval(f, 1000);
       }
@@ -194,9 +194,9 @@
         const now = Date.now(), t = mskTime(now);
         clock.textContent = pad2(t.h) + ":" + pad2(t.m) + " МСК";
         const diff = target - now;
-        hud.classList.toggle("hud--soon", diff > 0 && diff < 5 * 60e3);
+        hud.classList.toggle("hud--soon", this.data.meta.showCountdown !== false && diff > 0 && diff < 5 * 60e3);
         if (diff <= 0 && diff > -6 * 3600e3) countdown.textContent = "С Новым годом!";
-        else if (diff > 0 && diff < 36 * 3600e3) countdown.textContent = "до Нового года " + hms(diff);
+        else if (diff > 0 && diff < 36 * 3600e3 && this.data.meta.showCountdown !== false) countdown.textContent = "до Нового года " + hms(diff);
         else countdown.textContent = "";
       };
       tick();

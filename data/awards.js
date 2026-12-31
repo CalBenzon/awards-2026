@@ -23,6 +23,7 @@ window.AWARDS = {
     siteUrl: "https://calbenzon.github.io/awards-2026/",
     groupPhoto: "",
     sportlotoCount: 3,                 // сколько предсказаний вытянуть в эфире
+    showCountdown: false,              // таймер до Нового года в углу и на обложке
     gramotaLead: "удостаивается почётного звания",
     chronicleKicker: "Знакомьтесь",
     chronicleTitle: "«Передовики совхоза»",
@@ -188,7 +189,7 @@ window.AWARDS = {
     "ads:2",
     "likometr",
     "sportloto",
-    "countdown",
+    // "countdown",   // отсчёт до 00:00 МСК — включим позже
     "finale",
   ],
 };
