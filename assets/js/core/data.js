@@ -32,7 +32,7 @@
       byId.set(p.id, p);
     }
 
-    // Личные предсказания и звания: без повторов, стабильно от запуска к запуску
+    // Личные пожелания для дополнительной грамоты: без повторов, стабильно
     const rnd = seeded("predictions:" + meta.title + people.map((p) => p.id).join(","));
     const freePred = shuffle((texts.predictions || []).filter((t) => !people.some((p) => p.prediction === t)), rnd);
     const freeHon = shuffle(texts.honors || [], rnd);
@@ -67,7 +67,7 @@
           if (!list.length) { errors.push(`В program «${item}» — таких плакатов нет в ads.`); return null; }
           return { type, ads: list };
         }
-        if (!["intro", "chronicle", "stats", "likometr", "sportloto", "countdown", "finale"].includes(type)) {
+        if (!["intro", "chronicle", "stats", "likometr", "countdown", "finale"].includes(type)) {
           errors.push(`Неизвестный блок программы «${item}».`);
           return null;
         }
@@ -95,7 +95,7 @@
       out.push("nomination:" + n.id);
       if (ads.length && i % 3 === 2 && i < noms.length - 1) out.push("ads:" + (Math.floor(i / 3) % ads.length));
     });
-    out.push("stats", "sportloto", "finale");
+    out.push("likometr", "finale");
     return out;
   }
 

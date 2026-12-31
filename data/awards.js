@@ -22,7 +22,6 @@ window.AWARDS = {
     // Адрес сайта на GitHub Pages — для QR-кода, если эфир открыт с диска
     siteUrl: "https://calbenzon.github.io/awards-2026/",
     groupPhoto: "",
-    sportlotoCount: 3,                 // сколько предсказаний вытянуть в эфире
     showCountdown: false,              // таймер до Нового года в углу и на обложке
     showQr: false,                     // QR на страницу грамот в финале (грамоты печатаем)
     gramotaLead: "удостаивается почётного звания",
@@ -171,10 +170,10 @@ window.AWARDS = {
 
   /* ── Порядок эфира. Уберите строку — блок пропадёт. ─────────────
      intro · chronicle · nomination:<id> · ads:<№>,<№> · stats ·
-     likometr · sportloto · countdown (отсчёт до 00:00 МСК) · finale                                  */
+     likometr · countdown (отсчёт до 00:00 МСК) · finale                                  */
   program: [
     "intro",
-    "chronicle",
+    // "chronicle",   // кинохроника — убрана
     "nomination:masha",
     "nomination:sofia",
     "nomination:katya",
@@ -183,13 +182,12 @@ window.AWARDS = {
     "nomination:polina",
     "nomination:vova",
     "nomination:sveta",
-    "stats",
+    // "stats",       // итоги в цифрах — убраны
     "nomination:ksyusha",
     "nomination:guru",
     "nomination:kirill",
     "ads:2",
     "likometr",
-    "sportloto",
     // "countdown",   // отсчёт до 00:00 МСК — включим позже
     "finale",
   ],

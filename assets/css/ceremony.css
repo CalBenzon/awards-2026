@@ -546,7 +546,9 @@ body[data-scene="stats"] .hud { color: rgba(30, 26, 23, 0.75); text-shadow: none
 .stamp-big[data-s].on { transform: translate(-50%, -50%) rotate(-9deg) scale(1); transition: opacity 0.15s, transform 0.35s cubic-bezier(0.5, 0, 0.75, 0), visibility 0s; }
 .stamp-big span { font-size: calc(var(--u) * 3); letter-spacing: 0.4em; }
 .stamp-big strong { font-size: calc(var(--u) * 8); letter-spacing: 0.02em; }
-.stamp-big--liko { color: var(--cream); border-color: var(--cream); background: rgba(110, 15, 20, 0.7); mix-blend-mode: normal; top: 60%; left: 38%; }
+.stamp-big--liko { color: var(--cream); border-color: var(--cream); background: rgba(110, 15, 20, 0.82); mix-blend-mode: normal; top: 70%; left: 33.5%; padding: calc(var(--u) * 1) calc(var(--u) * 2.4); }
+.stamp-big--liko span { font-size: calc(var(--u) * 1.9); }
+.stamp-big--liko strong { font-size: calc(var(--u) * 5); }
 
 /* ═════════ Ликометр ═════════ */
 .liko { align-content: center; gap: calc(var(--u) * 2); text-align: center; padding-top: calc(var(--u) * 7); }

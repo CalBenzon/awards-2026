@@ -356,15 +356,17 @@
       let level = 0;
       if (ctx.mic && !auto) {
         const rms = ctx.mic.level();
-        if (t - t0 < 900) { calib.push(rms); floor = calib.reduce((a, b) => a + b, 0) / calib.length; }
+        // Короткая калибровка тишины (0,5 с); если зал уже шумит — порог не завышаем
+        if (t - t0 < 500) { calib.push(rms); floor = Math.min(0.03, calib.reduce((a, b) => a + b, 0) / calib.length); }
         else {
-          const over = Math.max(0, rms - floor * 1.3 - 0.008);
-          level = Math.min(1, over * 9);
-          progress += Math.min(over, 0.25) * 70 * dt * (progress >= 100 ? 0.5 : 1);
+          const over = Math.max(0, rms - floor * 1.1 - 0.002);
+          level = Math.min(1, Math.sqrt(over * 30));
+          // Громкие аплодисменты — ~3 с до 100 %, обычные — ~5–6 с
+          progress += level * 34 * dt * (progress >= 100 ? 0.45 : 1);
         }
       }
       if (auto) {
-        const k = Math.min(1, (t - auto.t) / 2600);
+        const k = Math.min(1, (t - auto.t) / 1800);
         progress = auto.from + (auto.to - auto.from) * easeOutCubic(k);
         level = 0.5 + 0.5 * Math.random();
         if (k >= 1) auto = null;
@@ -379,7 +381,7 @@
       canNext(i) {
         // Нажатие «дальше» до выполнения плана — плавно добиваем шкалу
         if (i === 0 && !done) {
-          if (!auto) auto = { t: performance.now(), from: progress, to: 118 + Math.random() * 30 };
+          if (!auto) auto = { t: performance.now(), from: progress, to: Math.max(progress + 8, 118 + Math.random() * 30) };
           return false;
         }
         return true;
@@ -399,47 +401,6 @@
         }
       },
       onLeave() { cancelAnimationFrame(raf); raf = 0; },
-    };
-  };
-
-  /* ═════════ Тираж предсказаний ═════════ */
-  S.sportloto = (ctx) => {
-    const { people, meta } = ctx.data;
-    const order = shuffle(people, seeded("draw:" + meta.title));
-    const K = Math.min(Math.max(1, meta.sportlotoCount || 5), order.length);
-    const balls = el("div.drum__balls", Array.from({ length: 14 }, (_, k) => el("i", { style: { "--k": k, "--d": (2 + (k % 5) * 0.37).toFixed(2) + "s" } }, String(((k * 7) % 49) + 1))));
-    const drum = el("div.drum", { "aria-hidden": "true" }, [el("div.drum__glass", balls), el("div.drum__stand")]);
-    const tickets = order.slice(0, K).map((p, k) => {
-      const num = String(people.indexOf(p) + 1).padStart(2, "0");
-      return el("article.ticket", { "data-only": k + 1 }, [
-        el("div.ticket__ball", num),
-        el("div.ticket__body", [
-          el("p.ticket__head", [el("span", "Билет № " + num), el("span", "Тираж " + meta.nextYear)]),
-          el("div.ticket__who", [OG.data.portrait(p, { cls: "ticket__photo" }), el("h2.ticket__name", p.name)]),
-          el("p.ticket__text", p.prediction),
-        ]),
-      ]);
-    });
-    const outro = el("div.lotto-outro", { "data-only": K + 1 }, [
-      el("p.lotto-outro__big", "Остальные билеты уже ждут!"),
-      el("p.lotto-outro__sub", "Своё предсказание каждый найдёт в грамотах — QR-код в конце эфира"),
-    ]);
-    const node = el("section.lotto", [
-      el("header.lotto__head", [el("p.lotto__kicker", "Лотерея «Счастливый билет»"), el("h1.lotto__title", "Тираж предсказаний на " + meta.nextYear + " год")]),
-      el("div.lotto__stage", [drum, ...tickets, outro]),
-    ]);
-    return {
-      el: node, steps: K + 2, bg: "bg-night", snow: 0.6,
-      onStep(i, dir) {
-        node.dataset.phase = i === 0 ? "drum" : i <= K ? "ticket" : "outro";
-        if (dir <= 0) return;
-        if (i === 0) ctx.sfx.whoosh();
-        else if (i <= K) {
-          node.classList.add("is-spin");
-          ctx.sfx.rattle(1.2);
-          ctx.later(() => { node.classList.remove("is-spin"); ctx.sfx.ding(); }, reducedMotion() ? 0 : 1200);
-        } else ctx.fx.confetti(120);
-      },
     };
   };
 
@@ -520,7 +481,7 @@
           el("div.qrcard__code", { html: OG.qr.svg(qrUrl) }),
           el("div.qrcard__text", [
             el("p.qrcard__kicker", "Получите и распишитесь"),
-            el("h2.qrcard__title", "Почётные грамоты и предсказания"),
+            el("h2.qrcard__title", "Почётные грамоты"),
             el("p.qrcard__sub", "Наведите камеру телефона на код, найдите себя — и скачайте свою грамоту"),
             isLocal ? el("p.qrcard__warn", "Эфир открыт локально — укажите meta.siteUrl в awards.js, чтобы QR вёл на сайт") : null,
           ]),

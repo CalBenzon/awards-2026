@@ -237,7 +237,7 @@
     sceneLabel(i) {
       const p = this.data.program[i];
       if (!p) return "";
-      const names = { intro: "Вступление", chronicle: "Кинохроника года", stats: "Итоги в цифрах", likometr: "Всенародное ликование", sportloto: "Тираж предсказаний", countdown: "Отсчёт до 00:00 МСК", finale: "Куранты и грамоты", ads: "Рекламная пауза" };
+      const names = { intro: "Вступление", chronicle: "Кинохроника года", stats: "Итоги в цифрах", likometr: "Всенародное ликование", countdown: "Отсчёт до 00:00 МСК", finale: "Куранты и «С Новым годом!»", ads: "Рекламная пауза" };
       return p.type === "nomination" ? "«" + p.nomination.title + "»" : names[p.type] || p.type;
     }
 

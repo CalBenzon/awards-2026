@@ -1,4 +1,4 @@
-/* Страница грамот: выбрать себя → путёвка-предсказание → скачать грамоты.
+/* Страница грамот: выбрать себя → карточка → скачать грамоты.
    Своё фото подставляется только в браузере — никуда не загружается. */
 (function () {
   "use strict";
@@ -22,7 +22,7 @@
         el("div.gr-head__star", { html: starSVG() }),
         el("p.gr-head__kicker", "Премия «" + meta.title + "»"),
         el("h1.gr-head__title", [el("span", "Почётные"), " ", el("span", "грамоты")]),
-        compact ? null : el("p.gr-head__sub", "Найдите себя — и заберите свою грамоту и предсказание на " + meta.nextYear + " год"),
+        compact ? null : el("p.gr-head__sub", "Найдите себя — и заберите свою карточку и почётную грамоту"),
       ]),
     ]);
   }
@@ -123,7 +123,6 @@
     });
 
     const cards = el("div.gr-cards");
-    const ticket = predictionTicket(person);
 
     app.append(
       header(true),
@@ -140,7 +139,6 @@
             el("p.gr-hero__count", list.length + " " + plural(list.length, ["грамота", "грамоты", "грамот"])),
           ]),
         ]),
-        ticket,
         posterCard(person),
         el("h3.gr-h3", "Ваши грамоты"),
         data.sealed && !data.winnersReady ? el("p.gr-note", "Грамоты за победы появятся после церемонии.") : null,
@@ -219,25 +217,6 @@
         front ? el("p.gr-photo__note", "Нажмите на карточку, чтобы перевернуть") : null,
       ]),
     ]);
-  }
-
-  function predictionTicket(person) {
-    const opened = sessionStorage.getItem("og-ticket-" + person.id) === "1";
-    const t = el("button.gr-ticket" + (opened ? ".is-open" : ""), { type: "button", "aria-expanded": String(opened) }, [
-      el("span.gr-ticket__stub", [el("span", "Путёвка"), el("strong", "в " + meta.nextYear)]),
-      el("span.gr-ticket__body", [
-        el("span.gr-ticket__closed", [el("strong", "Ваше предсказание на " + meta.nextYear + " год"), el("span", "Нажмите, чтобы оторвать корешок")]),
-        el("span.gr-ticket__open", [el("span.gr-ticket__label", "Предсказание сбудется!"), el("span.gr-ticket__text", person.prediction)]),
-      ]),
-    ]);
-    t.addEventListener("click", () => {
-      if (t.classList.contains("is-open")) return;
-      t.classList.add("is-open");
-      t.setAttribute("aria-expanded", "true");
-      sessionStorage.setItem("og-ticket-" + person.id, "1");
-      confetti();
-    });
-    return t;
   }
 
   function confetti() {
