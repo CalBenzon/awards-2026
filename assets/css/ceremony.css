@@ -633,7 +633,7 @@ body[data-scene="stats"] .hud { color: rgba(30, 26, 23, 0.75); text-shadow: none
 .finale__wish { margin: 0; font-family: var(--f-script); font-size: calc(var(--u) * 4); color: var(--cream); }
 
 .finale__ny { transition: transform 1s var(--ease-out), opacity 0.6s, visibility 0s; }
-.finale[data-phase="qr"] .finale__ny { transform: translateY(calc(var(--u) * -17)) scale(0.56); }
+.finale[data-phase="qr"] .finale__ny { transform: translateY(calc(var(--u) * -15.6)) scale(0.5); }
 .finale__script { margin: 0; font-family: var(--f-script); font-size: calc(var(--u) * 7); line-height: 1; color: var(--cream); text-shadow: 0 calc(var(--u) * 0.4) 0 var(--red-deep); }
 .finale__script--2 { margin-top: calc(var(--u) * -1); }
 .finale__year {
