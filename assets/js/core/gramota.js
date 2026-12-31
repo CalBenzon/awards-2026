@@ -203,6 +203,23 @@
     for (const s of [-1, 1]) { g.fillStyle = C.gold; g.beginPath(); g.arc(CX + s * (w / 2 + 8), y, 4, 0, Math.PI * 2); g.fill(); }
   }
 
+  /** Плакат-карточка 3:4 в золотой рамке с тенью */
+  function cardRect(g, img, cx, top, h) {
+    const w = Math.round(h * 0.75), x = cx - w / 2;
+    g.save();
+    g.shadowColor = "rgba(60,30,10,0.38)"; g.shadowBlur = 26; g.shadowOffsetY = 12;
+    g.fillStyle = C.gold; g.fillRect(x - 9, top - 9, w + 18, h + 18);
+    g.restore();
+    g.save();
+    g.beginPath(); g.rect(x, top, w, h); g.clip();
+    const s = Math.max(w / img.width, h / img.height);
+    const iw = img.width * s, ih = img.height * s;
+    g.drawImage(img, cx - iw / 2, top + (h - ih) / 2, iw, ih);
+    g.restore();
+    g.lineWidth = 2; g.strokeStyle = C.redDark;
+    g.strokeRect(x - 16, top - 16, w + 32, h + 32);
+  }
+
   function photoOval(g, img, cx, cy, rx, ry) {
     g.save();
     g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.clip();
@@ -281,8 +298,11 @@
    */
   async function render(canvas, opts) {
     await ensureFonts();
-    canvas.width = W; canvas.height = H;
+    // scale: 1 — 150 dpi (экран), 2 — 300 dpi (печать)
+    const k = opts.scale || 1;
+    canvas.width = W * k; canvas.height = H * k;
     const g = canvas.getContext("2d");
+    g.setTransform(k, 0, 0, k, 0, 0);
     const meta = opts.meta || {};
     paper(g);
     frame(g);
@@ -291,8 +311,12 @@
     if (opts.serial) spaced(g, "№ " + opts.serial, W - 130, 150, 3, "right");
 
     // С фото верх грамоты компактнее, чтобы всё поместилось
-    const P = !!opts.photo;
-    const L = P
+    // Три раскладки: плакат-карточка, овальное фото или без картинки
+    const Cd = !!opts.card;
+    const P = !Cd && !!opts.photo;
+    const L = Cd
+      ? { em: 196, emS: 0.62, t1: [62, 398], t2: [98, 496], prem: 548, award: 0, cardY: 588, cardH: 416, nameY: 1100 }
+      : P
       ? { em: 222, emS: 0.7, t1: [70, 452], t2: [112, 562], prem: 616, award: 672, photoY: 804, nameY: 1012 }
       : { em: 285, emS: 1, t1: [92, 600], t2: [150, 742], prem: 806, award: 880, photoY: 0, nameY: 1010 };
     g.save();
@@ -311,21 +335,22 @@
     spaced(g, ("премия «" + (meta.title || "") + "»").toUpperCase(), CX, L.prem, 5);
 
     g.font = `italic 42px ${F.serif}`; g.fillStyle = C.ink;
-    g.fillText("награждается", CX, L.award);
+    if (!Cd) g.fillText("награждается", CX, L.award);
 
     let y = L.nameY;
     if (P) photoOval(g, opts.photo, CX, L.photoY, 100, 116);
+    if (Cd) cardRect(g, opts.card, CX, L.cardY, L.cardH);
     // Имя
-    const ns = fit(g, opts.name, (s) => `${s}px ${F.script}`, P ? 100 : 128, 940, 50);
+    const ns = fit(g, opts.name, (s) => `${s}px ${F.script}`, Cd ? 108 : P ? 100 : 128, 940, 50);
     g.fillStyle = "rgba(201,150,46,0.55)"; g.fillText(opts.name, CX + 3, y + 3);
     g.fillStyle = C.redDark; g.fillText(opts.name, CX, y);
     y += Math.round(ns * 0.42);
     divider(g, y);
-    y += opts.photo ? 66 : 92;
+    y += Cd ? 48 : P ? 66 : 92;
 
     // Основание — блок центрируется между разделителем и подвалом.
     // Длинный текст не обрезается: кегль уменьшается, пока всё не влезет.
-    const bodyTop = y, bodyBottom = 1462;
+    const bodyTop = y, bodyBottom = Cd ? 1480 : 1462;
     const avail = bodyBottom - bodyTop;
     let lines = [], fs = 0, lh = 0, head = 0;
     if (opts.lead) {
@@ -373,7 +398,8 @@
     g.font = `italic 24px ${F.serif}`; g.fillStyle = "rgba(42,30,23,0.7)";
     g.fillText("Председатель", W - 150, fy + 36);
     signature(g, W - 440, fy - 62);
-    stamp(g, P ? W - 330 : W - 560, P ? fy - 36 : fy - 58, ("оргкомитет премии «" + (meta.title || "") + "»").toUpperCase(), P ? 0.84 : 1);
+    // Печать — между датой и подписью, ниже текста, чтобы ничего не закрывать
+    stamp(g, W - 585, fy - 4, ((meta.stampText || meta.chairman || "оргкомитет") + " · премия «" + (meta.title || "") + "»").toUpperCase(), 0.8);
     g.textAlign = "center";
     return canvas;
   }

@@ -515,7 +515,7 @@
         el("h1.finale__year", String(meta.nextYear)),
         el("p.finale__script.finale__script--2", "годом!"),
       ]),
-      el("div.finale__qr", { "data-s": 2 }, [
+      meta.showQr === false ? null : el("div.finale__qr", { "data-s": 2 }, [
         el("div.qrcard", [
           el("div.qrcard__code", { html: OG.qr.svg(qrUrl) }),
           el("div.qrcard__text", [
@@ -534,7 +534,7 @@
       hourHand.style.transform = `rotate(${-m * 0.5}deg)`;
     };
     return {
-      el: node, steps: 3, bg: "bg-night", snow: 1,
+      el: node, steps: meta.showQr === false ? 2 : 3, bg: "bg-night", snow: 1,
       onStep(i, dir) {
         node.dataset.phase = ["clock", "ny", "qr"][i];
         if (i === 0) {

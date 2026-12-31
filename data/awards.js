@@ -24,6 +24,7 @@ window.AWARDS = {
     groupPhoto: "",
     sportlotoCount: 3,                 // сколько предсказаний вытянуть в эфире
     showCountdown: false,              // таймер до Нового года в углу и на обложке
+    showQr: false,                     // QR на страницу грамот в финале (грамоты печатаем)
     gramotaLead: "удостаивается почётного звания",
     chronicleKicker: "Знакомьтесь",
     chronicleTitle: "«Передовики совхоза»",
@@ -39,7 +40,7 @@ window.AWARDS = {
     { id: "vova",    name: "Владимир",       photo: "photos/vova.jpg", real: "photos/vova-real.jpg",    poster: "photos/vova-poster.jpg" },
     { id: "sveta",   name: "Светлана",       photo: "photos/sveta.jpg", real: "photos/sveta-real.jpg",   poster: "photos/sveta-poster.jpg" },
     { id: "ksyusha", name: "Ксюша",          photo: "photos/ksyusha.jpg", real: "photos/ksyusha-real.jpg", poster: "photos/ksyusha-poster.jpg" },
-    { id: "guru",    name: "Екатерина Гуру", photo: "photos/guru.jpg", real: "photos/guru-real.jpg",    poster: "photos/guru-poster.jpg" },
+    { id: "guru",    name: "Екатерина", photo: "photos/guru.jpg", real: "photos/guru-real.jpg",    poster: "photos/guru-poster.jpg" },
     { id: "kirill",  name: "Кирилл",         photo: "photos/kirill.jpg", real: "photos/kirill-real.jpg",  poster: "photos/kirill-poster.jpg" },
   ],
 
@@ -164,7 +165,7 @@ window.AWARDS = {
     { photo: "photos/vova.jpg",    caption: "Товарищ Владимир" },
     { photo: "photos/sveta.jpg",   caption: "Товарищ Светлана" },
     { photo: "photos/ksyusha.jpg", caption: "Товарищ Ксюша" },
-    { photo: "photos/guru.jpg",    caption: "Товарищ Екатерина Гуру" },
+    { photo: "photos/guru.jpg",    caption: "Товарищ Екатерина" },
     { photo: "photos/kirill.jpg",  caption: "Товарищ Кирилл" },
   ],
 

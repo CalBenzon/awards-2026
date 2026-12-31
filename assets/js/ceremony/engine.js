@@ -94,7 +94,7 @@
             el("kbd", "Пробел"), " дальше  ", el("kbd", "←"), " назад  ", el("kbd", "F"), " экран  ",
             el("kbd", "M"), " звук  ", el("kbd", "H"), " подсказка",
           ]),
-          el("a.cover__link", { href: "gramoty.html" }, "Страница грамот для гостей →"),
+          meta.showQr === false ? null : el("a.cover__link", { href: "gramoty.html" }, "Страница грамот для гостей →"),
         ]),
       ]);
       this.root.appendChild(this.cover);
